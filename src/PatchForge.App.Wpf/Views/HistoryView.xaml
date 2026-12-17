@@ -1,0 +1,44 @@
+<UserControl x:Class="PatchForge.App.Wpf.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <TextBlock Text="Patch History" Style="{StaticResource HeaderTextStyle}"/>
+            <Button Content="Refresh" Command="{Binding LoadCommand}" Margin="16,0,0,0" Padding="12,4"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="{StaticResource SurfaceElevated}"
+                BorderBrush="{StaticResource BorderPrimary}" BorderThickness="1"
+                 Padding="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Rollback Selected" Command="{Binding RollbackEntryCommand}"
+                            Padding="12,4"/>
+                </StackPanel>
+
+                <DataGrid DockPanel.Dock="Bottom" ItemsSource="{Binding History}"
+                          SelectedItem="{Binding SelectedEntry}" AutoGenerateColumns="False"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Patch" Binding="{Binding PatchName}" Width="2*"/>
+                        <DataGridTextColumn Header="Application" Binding="{Binding TargetAppName}" Width="2*"/>
+                        <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Success, StringFormat='{}{0:Success;Failed}'}" Width="*"/>
+                        <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat='yyyy-MM-dd HH:mm:ss'}" Width="2*"/>
+                        <DataGridTextColumn Header="Error" Binding="{Binding ErrorMessage}" Width="3*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

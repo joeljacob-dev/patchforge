@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PatchForge.App/PatchForge.App.csproj" />
+    <Project Path="src/PatchForge.Core/PatchForge.Core.csproj" />
+    <Project Path="src/PatchForge.Tests/PatchForge.Tests.csproj" />
+  </Folder>
+</Solution>

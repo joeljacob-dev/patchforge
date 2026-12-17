@@ -1,0 +1,71 @@
+<Window x:Class="PatchForge.App.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="PATCHFORGE"
+        MinWidth="1000"
+        MinHeight="700"
+        Width="1200"
+        Height="800">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Grid.ColumnSpan="2"
+                Background="{DynamicResource SurfaceElevated}"
+                BorderBrush="{DynamicResource BorderPrimary}"
+                BorderThickness="0,0,0,1">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="PATCHFORGE"
+                           FontSize="20" FontWeight="Bold"
+                           Foreground="{DynamicResource Primary}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="Application Modification Ecosystem"
+                           FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="0"
+                Background="{DynamicResource SurfaceBackground}"
+                BorderBrush="{DynamicResource BorderPrimary}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="12">
+                    <Button Content="Theme" Click="Theme_Click" Style="{StaticResource NavButtonStyle}" Margin="0,8,0,0"/>
+                    <Button Content="Settings" Click="Settings_Click" Style="{StaticResource NavButtonStyle}" Margin="0,8,0,0"/>
+                </StackPanel>
+
+                <ListBox x:Name="NavigationList" DockPanel.Dock="Top"
+                         Background="Transparent" BorderThickness="0"
+                         SelectedIndex="0"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBoxItem Content="Dashboard" Tag="Dashboard" Style="{StaticResource NavButtonStyle}"/>
+                    <ListBoxItem Content="Applications" Tag="Applications" Style="{StaticResource NavButtonStyle}"/>
+                    <ListBoxItem Content="Repository" Tag="Repository" Style="{StaticResource NavButtonStyle}"/>
+                    <ListBoxItem Content="Profiles" Tag="Profiles" Style="{StaticResource NavButtonStyle}"/>
+                    <ListBoxItem Content="History" Tag="History" Style="{StaticResource NavButtonStyle}"/>
+                    <ListBoxItem Content="Repo Manager" Tag="RepoManager" Style="{StaticResource NavButtonStyle}"/>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Row="1" Grid.Column="1"
+                        Content="{Binding CurrentView}"
+                        Margin="0"/>
+    </Grid>
+</Window>

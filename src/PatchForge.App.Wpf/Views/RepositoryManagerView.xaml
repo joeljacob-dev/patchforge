@@ -1,0 +1,138 @@
+<UserControl x:Class="PatchForge.App.Wpf.Views.RepositoryManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Community Repositories"
+                   Style="{StaticResource HeaderTextStyle}" Margin="0,0,0,20"/>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="320"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Repository List -->
+            <Border Grid.Column="0" Background="{StaticResource SurfaceElevated}"
+                    BorderBrush="{StaticResource BorderPrimary}" BorderThickness="1"
+                    Padding="16" Margin="0,0,8,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Repositories" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                    </StackPanel>
+
+                    <ListBox DockPanel.Dock="Bottom" ItemsSource="{Binding Repositories}"
+                             SelectedItem="{Binding SelectedRepository}" BorderThickness="0"
+                             Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,8" Background="{StaticResource SurfaceBackground}"
+                                        Margin="0,0,0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextPrimary}"/>
+                                            <TextBlock Text="{Binding Url}" FontSize="11"
+                                                       Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding TrustLevel}" FontSize="10"
+                                                       Foreground="{Binding TrustLevel, Converter={StaticResource TrustLevelToColorConverter}}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding PackageCount, StringFormat='{}{0} packages'}"
+                                                       FontSize="10" Foreground="{StaticResource TextSecondary}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Repository Details / Actions -->
+            <Border Grid.Column="1" Background="{StaticResource SurfaceBackground}"
+                    BorderBrush="{StaticResource BorderPrimary}" BorderThickness="1"
+                    Padding="16" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Repository Actions" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="Add New Repository" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Name:" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding NewRepositoryName, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
+
+                    <TextBlock Text="URL:" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding NewRepositoryUrl, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Type:" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding }" SelectedItem="{Binding NewRepositoryType}"
+                              Margin="0,0,0,12">
+                        <ComboBoxItem Content="GitHub"/>
+                        <ComboBoxItem Content="GitLab"/>
+                        <ComboBoxItem Content="Generic"/>
+                    </ComboBox>
+
+                    <TextBlock Text="Trust Level:" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding }" SelectedItem="{Binding NewRepositoryTrustLevel}"
+                              Margin="0,0,0,16">
+                        <ComboBoxItem Content="Unknown"/>
+                        <ComboBoxItem Content="Trusted"/>
+                        <ComboBoxItem Content="Untrusted"/>
+                        <ComboBoxItem Content="Revoked"/>
+                    </ComboBox>
+
+                    <Button Content="Add Repository" Command="{Binding AddRepositoryCommand}"
+                            Padding="16,8" Background="{StaticResource Primary}" Foreground="White"
+                            BorderThickness="0" Margin="0,0,0,16"/>
+
+                    <Separator Margin="0,16"/>
+
+                    <TextBlock Text="Selected Repository" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="{Binding SelectedRepository.Name, FallbackValue='Select a repository'}"
+                               FontSize="14" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding SelectedRepository.Url, FallbackValue=''}"
+                               FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding SelectedRepository.TrustLevel, FallbackValue=''}"
+                               FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,16"/>
+
+                    <Button Content="Refresh" Command="{Binding RefreshRepositoryCommand}"
+                            Padding="12,4" Margin="0,0,8,0"/>
+                    <Button Content="Set Trust Level" Command="{Binding SetTrustLevelCommand}"
+                            Padding="12,4" Margin="0,0,8,0"/>
+                    <Button Content="Remove" Command="{Binding RemoveRepositoryCommand}"
+                            Padding="12,4" Margin="0,0,0,0"
+                            Background="{StaticResource Error}" Foreground="White" BorderThickness="0"/>
+
+                    <Separator Margin="0,24"/>
+
+                    <Button Content="Discover Packages" Command="{Binding DiscoverPackagesCommand}"
+                            Padding="16,8" Background="{StaticResource Primary}" Foreground="White"
+                            BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

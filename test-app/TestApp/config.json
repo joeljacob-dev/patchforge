@@ -1,0 +1,10 @@
+{
+  "appName": "TestApp",
+  "version": "1.0.0",
+  "theme": "light",
+  "fontSize": 12,
+  "features": {
+    "darkMode": false,
+    "notifications": true
+  }
+}

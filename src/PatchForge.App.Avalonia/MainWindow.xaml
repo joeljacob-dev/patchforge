@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+        x:Class="PatchForge.App.Avalonia.MainWindow"
+        Title="PATCHFORGE (Avalonia PoC)"
+        MinWidth="1000"
+        MinHeight="700">
+
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16">
+            <Button Content="Applications" Click="Apps_Click" Margin="0,0,8,0"/>
+            <Button Content="Patches" Click="Patches_Click" Margin="0,0,8,0"/>
+            <Button Content="History" Click="History_Click" Margin="0,0,8,0"/>
+            <Button Content="Settings" Click="Settings_Click"/>
+        </StackPanel>
+
+        <ContentControl x:Name="ContentControl" Grid.Row="1" Margin="16"/>
+    </Grid>
+</Window>

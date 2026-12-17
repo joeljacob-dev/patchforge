@@ -1,0 +1,145 @@
+# PATCHFORGE Release Process
+
+## Overview
+
+This document describes the process for creating and releasing PATCHFORGE versions.
+
+## Versioning
+
+PATCHFORGE uses [Semantic Versioning](https://semver.org/) (SemVer 2.0.0):
+
+- **Major version** — Breaking changes to manifests, package format, or API
+- **Minor version** — New features, backward-compatible changes
+- **Patch version** — Bug fixes, security patches
+
+Version format: `MAJOR.MINOR.PATCH` (e.g., `1.0.0`)
+
+## Release Channels
+
+| Channel | Stability | Audience |
+|---------|-----------|----------|
+| **Stable** | Production-ready | General users |
+| **Beta** | Pre-release, feature-complete | Early adopters |
+| **Alpha** | Pre-release, active development | Contributors |
+
+## Build Process
+
+### Prerequisites
+
+- .NET 10 SDK
+- Windows 10 SDK 10.0.19041 or later
+- Inno Setup 6 (for Windows installer)
+- Git
+
+### Step 1: Create Release Branch
+
+```bash
+git checkout main
+git pull
+git checkout -b release/v1.0.0
+```
+
+### Step 2: Update Version
+
+Update version in:
+- `src/PatchForge.App.Wpf/PatchForge.App.Wpf.csproj` (if applicable)
+- `src/PatchForge.Core/PatchForge.Core.csproj` (if applicable)
+- Any assembly version attributes
+
+### Step 3: Build
+
+```bash
+# Restore packages
+dotnet restore PatchForge.slnx
+
+# Build all projects
+dotnet build PatchForge.slnx -c Release
+
+# Run all tests
+dotnet test src/PatchForge.Tests/PatchForge.Tests.csproj -c Release
+```
+
+### Step 4: Generate Installer (Inno Setup)
+
+```bash
+# Compile the Inno Setup script
+iscc PatchForge-Setup.iss
+```
+
+This produces:
+- `PatchForge-Setup-x64.exe`
+- `PatchForge-Setup-x86.exe` (if configured)
+- `PatchForge-Setup-arm64.exe` (if configured)
+
+### Step 5: Generate SHA-256 Hashes
+
+```powershell
+# For each installer
+Get-FileHash PatchForge-Setup-x64.exe -Algorithm SHA256
+Get-FileHash PatchForge-Setup-x86.exe -Algorithm SHA256
+```
+
+### Step 6: Code Signing (Optional)
+
+PATCHFORGE does not currently require a commercial code-signing certificate. The release pipeline is prepared so that code signing can be introduced later.
+
+| Certificate Type | Use Case | Trust Level |
+|-----------------|----------|-------------|
+| Development | Local testing | None (self-signed) |
+| Self-signed | Internal distribution | Limited (Windows SmartScreen warning) |
+| Commercial | Public release | Full (Windows SmartScreen trusted) |
+
+Do not claim that a self-signed application is equivalent to a publicly trusted signed application.
+
+### Step 7: Create GitHub Release
+
+1. Go to https://github.com/patchforge/patchforge/releases
+2. Click **Draft a new release**
+3. Tag: `v1.0.0`
+4. Target: `main`
+5. Title: `PATCHFORGE v1.0.0`
+6. Describe changes
+7. Upload installer EXEs as release assets
+8. Publish the release
+
+### Step 8: Update WinGet Manifest
+
+1. Fork https://github.com/microsoft/winget-pkgs
+2. Create manifest at `manifests/p/patchforge/patchforge/1.0.0/`
+3. Fill in actual InstallerUrl and InstallerSha256
+4. Submit pull request
+5. Wait for review and acceptance
+
+### Step 8: Announce
+
+- Create GitHub Release notes
+- Post to community channels
+- Update documentation
+
+## Release Checklist
+
+- [ ] All tests pass (116+ tests)
+- [ ] Security tests pass
+- [ ] Installer builds successfully
+- [ ] SHA-256 hashes generated
+- [ ] GitHub release created
+- [ ] WinGet manifest submitted (optional)
+- [ ] Documentation updated
+- [ ] Release notes written
+
+## Rollback
+
+If a release has critical issues:
+
+1. Unpublish the GitHub release
+2. Remove the WinGet manifest PR
+3. Communicate to users
+4. Create a patch release (e.g., `1.0.1`)
+
+## Support Lifecycle
+
+| Version | Status | Support Until |
+|---------|--------|---------------|
+| Latest | Supported | Indefinitely |
+| Previous | Security fixes only | 6 months |
+| Older | No support | N/A |
