@@ -1,3 +1,4 @@
+using PatchForge.Core;
 using System.Windows;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,7 +26,7 @@ public partial class App : Application
         var services = new ServiceCollection();
         ConfigureConfiguration();
         ConfigureServices(services);
-        Services = services.BuildServiceProvider();
+        Services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
         LoggerFactory = Services.GetRequiredService<ILoggerFactory>();
     }
 
@@ -33,7 +34,7 @@ public partial class App : Application
     {
         Configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
             .Build();
     }
 
@@ -45,30 +46,17 @@ public partial class App : Application
             builder.AddConsole();
         });
 
-        services.AddDbContext<PatchForgeDbContext>(options =>
-            options.UseSqlite("Data Source=patchforge.db"));
+        var dataDir = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PatchForge");
+        System.IO.Directory.CreateDirectory(dataDir);
+        services.AddPatchForgeCore($"Data Source={System.IO.Path.Combine(dataDir, "patchforge.db")}");
 
         services.AddSingleton<IConfiguration>(Configuration);
+        services.AddSingleton<Application>(_ => Current);
 
-        services.AddSingleton<IAppDiscoveryService, AppDiscoveryService>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IThemeService, ThemeService>();
-
-        services.AddSingleton<IPatchRepository, LocalPatchRepository>();
-        services.AddSingleton<IDependencyResolver, DependencyResolver>();
-        services.AddSingleton<IPackageInstaller, TransactionalPackageInstaller>();
-        services.AddSingleton<IPatchProfileManager, PatchProfileManager>();
-        services.AddSingleton<IPackageReader, ZipPackageReader>();
-        services.AddSingleton<IPackageWriter, ZipPackageWriter>();
-
-        services.AddSingleton<IManifestValidator, ManifestValidator>();
-        services.AddSingleton<IBackupManager, BackupManager>();
-        services.AddSingleton<IPatchHistoryStore, PatchHistoryStore>();
-        services.AddSingleton<ICompatibilityDetector, CompatibilityDetector>();
-        services.AddSingleton<IPatchEngine, PatchEngine>();
-        services.AddSingleton<IConfigurationPatcher, JsonConfigurationPatcher>();
-        services.AddSingleton<AdapterFactory>();
 
         services.AddSingleton<MainWindow>();
         services.AddSingleton<MainViewModel>();
@@ -83,20 +71,36 @@ public partial class App : Application
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<RepositoryManagerViewModel>();
 
-        services.AddSingleton<DashboardView>();
-        services.AddSingleton<ApplicationsView>();
-        services.AddSingleton<RepositoryView>();
-        services.AddSingleton<PackageDetailsView>();
-        services.AddSingleton<InstallationWizardView>();
-        services.AddSingleton<ProfilesView>();
-        services.AddSingleton<HistoryView>();
-        services.AddSingleton<SettingsView>();
-        services.AddSingleton<RepositoryManagerView>();
+    }
+
+    private static void LogCrash(Exception ex)
+    {
+        try
+        {
+            var logDir = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PatchForge", "logs");
+            System.IO.Directory.CreateDirectory(logDir);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(logDir, "errors.log"),
+                $"[{DateTime.Now:O}] {ex}{Environment.NewLine}{Environment.NewLine}");
+        }
+        catch
+        {
+            // Logging must never take the app down.
+        }
     }
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += (_, args) =>
+        {
+            LogCrash(args.Exception);
+            MessageBox.Show($"An unexpected error occurred:\n\n{args.Exception.Message}",
+                "PATCHFORGE", MessageBoxButton.OK, MessageBoxImage.Error);
+            args.Handled = true;
+        };
+        using (var scope = Services.CreateScope())
+            scope.ServiceProvider.GetRequiredService<PatchForgeDbContext>().Database.EnsureCreated();
         var mainWindow = Services.GetRequiredService<MainWindow>();
         mainWindow.Show();
     }

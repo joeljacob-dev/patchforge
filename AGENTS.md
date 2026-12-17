@@ -34,7 +34,7 @@ src/
 │   ├── Converters/        # Value converters
 │   └── Themes/            # Light/dark theme resources
 ├── PatchForge.App.Avalonia/# Avalonia PoC (builds successfully)
-└── PatchForge.Tests/      # xUnit test project (129 tests passing)
+└── PatchForge.Tests/      # xUnit test project (137 tests passing)
 ```
 
 ## Key Components (Core)
@@ -57,7 +57,7 @@ src/
 - Collection expressions where appropriate
 - MVVM pattern with CommunityToolkit.Mvvm
 
-## Test Coverage (129 tests)
+## Test Coverage (137 tests)
 - PackageFormatTests: 9 tests
 - RepositoryTests: 11 tests
 - DependencyResolverTests: 10 tests
@@ -68,6 +68,7 @@ src/
 - TrustModelTests: 7 tests
 - MaliciousPackageTests: 7 tests
 - AdversarialSecurityTests: 11 tests
+- HttpRemoteRepositoryClientTests: 8 tests
 - Plus Phase 1 & 2 tests (42 tests)
 
 ## Known Issues
@@ -77,6 +78,6 @@ src/
 ## Next Actions (Post-Phase 6)
 1. Compile Inno Setup installer (requires Inno Setup 6 installation)
 2. Generate SHA-256 hashes for installer
-3. Submit WinGet manifest to microsoft/wget-pkgs
+3. Submit WinGet manifest to microsoft/winget-pkgs
 4. Create GitHub release with installer assets
 5. Consider code signing certificate for production release

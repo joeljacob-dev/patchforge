@@ -117,7 +117,7 @@ Repository trust is independent of package trust. A package from an untrusted re
 
 ## Vulnerability Reporting
 
-Report security issues to: https://github.com/patchforge/patchforge/security
+Report security issues to: https://github.com/joeljacob-dev/patchforge/security
 
 Please include:
 - Description of the vulnerability

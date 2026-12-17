@@ -3,12 +3,16 @@ using PatchForge.App.Wpf.ViewModels;
 
 namespace PatchForge.App.Wpf.Views;
 
+// Created by the ViewModel DataTemplates in App.xaml; DataContext is the ViewModel.
 public partial class SettingsView : UserControl
 {
-    public SettingsView(SettingsViewModel viewModel)
+    public SettingsView()
     {
         InitializeComponent();
-        DataContext = viewModel;
-        Loaded += async (s, e) => await viewModel.LoadAsync();
+        Loaded += async (_, _) =>
+        {
+            if (DataContext is SettingsViewModel viewModel)
+                await viewModel.LoadAsync();
+        };
     }
 }

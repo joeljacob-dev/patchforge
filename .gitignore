@@ -25,3 +25,5 @@ installer/
 
 # Test artifacts
 *.testcache
+# Publish output
+publish/

@@ -34,7 +34,7 @@ Version format: `MAJOR.MINOR.PATCH` (e.g., `1.0.0`)
 ### Step 1: Create Release Branch
 
 ```bash
-git checkout main
+git checkout master
 git pull
 git checkout -b release/v1.0.0
 ```
@@ -62,6 +62,9 @@ dotnet test src/PatchForge.Tests/PatchForge.Tests.csproj -c Release
 ### Step 4: Generate Installer (Inno Setup)
 
 ```bash
+# Publish a self-contained build (the installer packages publish/win-x64)
+dotnet publish src/PatchForge.App.Wpf/PatchForge.App.Wpf.csproj -c Release -r win-x64 --self-contained true -o publish/win-x64
+
 # Compile the Inno Setup script
 iscc PatchForge-Setup.iss
 ```
@@ -93,10 +96,10 @@ Do not claim that a self-signed application is equivalent to a publicly trusted 
 
 ### Step 7: Create GitHub Release
 
-1. Go to https://github.com/patchforge/patchforge/releases
+1. Go to https://github.com/joeljacob-dev/patchforge/releases
 2. Click **Draft a new release**
 3. Tag: `v1.0.0`
-4. Target: `main`
+4. Target: `master`
 5. Title: `PATCHFORGE v1.0.0`
 6. Describe changes
 7. Upload installer EXEs as release assets
@@ -105,8 +108,8 @@ Do not claim that a self-signed application is equivalent to a publicly trusted 
 ### Step 8: Update WinGet Manifest
 
 1. Fork https://github.com/microsoft/winget-pkgs
-2. Create manifest at `manifests/p/patchforge/patchforge/1.0.0/`
-3. Fill in actual InstallerUrl and InstallerSha256
+2. Create manifest at `manifests/p/PatchForge/PatchForge/1.0.0/`
+3. Copy the validated manifests from `winget/manifests/` in this repo (run `winget validate --manifest <dir>` first)
 4. Submit pull request
 5. Wait for review and acceptance
 
@@ -118,7 +121,7 @@ Do not claim that a self-signed application is equivalent to a publicly trusted 
 
 ## Release Checklist
 
-- [ ] All tests pass (116+ tests)
+- [ ] All tests pass (137 tests)
 - [ ] Security tests pass
 - [ ] Installer builds successfully
 - [ ] SHA-256 hashes generated

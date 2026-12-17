@@ -14,8 +14,8 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel(INavigationService navigation)
     {
         _navigation = navigation;
+        _navigation.Navigated += (_, _) => CurrentView = _navigation.CurrentView;
         _navigation.NavigateTo<DashboardViewModel>();
-        CurrentView = _navigation.CurrentView;
     }
 
     [RelayCommand]

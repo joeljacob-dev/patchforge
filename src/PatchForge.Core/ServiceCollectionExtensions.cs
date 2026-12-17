@@ -36,6 +36,7 @@ public static class ServiceCollectionExtensions
             return new ZipPackageWriter(signingService);
         });
         services.AddSingleton<IPatchRepository, LocalPatchRepository>();
+        services.AddSingleton<IRemoteRepositoryClient, HttpRemoteRepositoryClient>();
         services.AddSingleton<IRemoteRepositoryService, RemoteRepositoryService>();
         services.AddSingleton<IDependencyResolver, DependencyResolver>();
         services.AddSingleton<IPackageInstaller, TransactionalPackageInstaller>();

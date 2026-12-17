@@ -14,7 +14,7 @@ PATCHFORGE is distributed as a standalone Windows executable installer created w
 
 ## Download
 
-Download the latest installer from the [releases page](https://github.com/patchforge/patchforge/releases):
+Download the latest installer from the [releases page](https://github.com/joeljacob-dev/patchforge/releases):
 
 - `PatchForge-Setup-x64.exe` — 64-bit installer (recommended)
 - `PatchForge-Setup-x86.exe` — 32-bit installer
@@ -36,7 +36,7 @@ When PATCHFORGE first launches:
 
 1. The application creates its data directory at `%LOCALAPPDATA%\PatchForge\`
 2. An empty SQLite database is created (`patchforge.db`)
-3. The application discovers installed Win32 and Store applications
+3. The application discovers installed Win32 desktop applications (Microsoft Store apps are not yet supported)
 4. The Dashboard displays discovered applications and available patches
 
 ## Data Locations
@@ -105,5 +105,5 @@ PatchForge-Setup-x64.exe /SILENT /DIR="C:\Custom\Path\PatchForge"
 
 ## Support
 
-- Issues: https://github.com/patchforge/patchforge/issues
-- Discussions: https://github.com/patchforge/patchforge/discussions
+- Issues: https://github.com/joeljacob-dev/patchforge/issues
+- Discussions: https://github.com/joeljacob-dev/patchforge/discussions

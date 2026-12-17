@@ -2,7 +2,7 @@
 
 ## Status
 Phase: PHASE 6.5 COMPLETE — Release Execution.
-Release Candidate 1.0.0 prepared. All 129 tests passing.
+Release Candidate 1.0.0 prepared. All 137 tests passing.
 
 ## Completed (Phase 1-6)
 [See previous phases — all completed as documented previously]
@@ -12,7 +12,7 @@ Release Candidate 1.0.0 prepared. All 129 tests passing.
 ### Task 1: Release Baseline
 - Git repository: NOT initialized (no .git directory exists at E:\patchforge)
 - RC1 source tag: Cannot be created (no git repository)
-- Test results: 129/129 passing across .NET 8, 9, 10
+- Test results: 137/137 passing across .NET 8, 9, 10
 - Release builds: Core (net8/9/10), WPF App (net10-windows) - both successful
 - LICENSE: Created (MIT License) at E:\patchforge\LICENSE
 - readme.txt: Created (copy of README.md) at E:\patchforge\readme.txt
@@ -46,7 +46,7 @@ Release Candidate 1.0.0 prepared. All 129 tests passing.
 3. WinUI 3 App blocked — XamlCompiler environmental issue (WPF is primary UI)
 
 ## Release Readiness Checklist
-- [x] All 129 tests pass across .NET 8, 9, 10
+- [x] All 137 tests pass across .NET 8, 9, 10
 - [x] Core library builds in Release mode
 - [x] WPF App builds in Release mode
 - [x] LICENSE file created (MIT)

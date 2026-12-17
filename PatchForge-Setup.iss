@@ -1,22 +1,28 @@
 ; PATCHFORGE Inno Setup Script
-; Build with: iscc PatchForge-Setup.iss
+; Build with: dotnet publish (see [Files]) then: iscc PatchForge-Setup.iss
 
 #define MyAppName "PATCHFORGE"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "PatchForge Project"
-#define MyAppURL "https://github.com/patchforge/patchforge"
+#define MyAppURL "https://github.com/joeljacob-dev/patchforge"
 #define MyAppExeName "PatchForge.App.Wpf.exe"
 
 [Setup]
 ; Inno Setup version and application details
-AppId={{5A1B2C3D-4E5F-6A7B-8C9D-0E1F2A3B4C5D}}
+AppId={{9DAFC10B-1F09-4DBF-9201-18CA46EBCCC8}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion}
+UninstallDisplayName={#MyAppName}
+UninstallDisplayIcon={app}\{#MyAppExeName}
+VersionInfoVersion={#MyAppVersion}
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases
-DefaultDirName={localappdata}\PatchForge
+DefaultDirName={localappdata}\Programs\PatchForge
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=LICENSE
@@ -36,10 +42,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Desktop shortcut"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; Source: PatchForge.App.Wpf release output
-Source: "src\PatchForge.App.Wpf\bin\Release\net10.0-windows10.0.19041.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-; Source: PatchForge.Core dependencies
-Source: "src\PatchForge.Core\bin\Release\net10.0-windows10.0.19041.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Self-contained output of: dotnet publish src/PatchForge.App.Wpf -c Release -r win-x64 --self-contained true -o publish/win-x64
+Source: "publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

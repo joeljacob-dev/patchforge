@@ -54,12 +54,12 @@
                          Background="Transparent" BorderThickness="0"
                          SelectedIndex="0"
                          ScrollViewer.VerticalScrollBarVisibility="Auto">
-                    <ListBoxItem Content="Dashboard" Tag="Dashboard" Style="{StaticResource NavButtonStyle}"/>
-                    <ListBoxItem Content="Applications" Tag="Applications" Style="{StaticResource NavButtonStyle}"/>
-                    <ListBoxItem Content="Repository" Tag="Repository" Style="{StaticResource NavButtonStyle}"/>
-                    <ListBoxItem Content="Profiles" Tag="Profiles" Style="{StaticResource NavButtonStyle}"/>
-                    <ListBoxItem Content="History" Tag="History" Style="{StaticResource NavButtonStyle}"/>
-                    <ListBoxItem Content="Repo Manager" Tag="RepoManager" Style="{StaticResource NavButtonStyle}"/>
+                    <ListBoxItem Content="Dashboard" Tag="Dashboard" Style="{StaticResource NavItemStyle}"/>
+                    <ListBoxItem Content="Applications" Tag="Applications" Style="{StaticResource NavItemStyle}"/>
+                    <ListBoxItem Content="Repository" Tag="Repository" Style="{StaticResource NavItemStyle}"/>
+                    <ListBoxItem Content="Profiles" Tag="Profiles" Style="{StaticResource NavItemStyle}"/>
+                    <ListBoxItem Content="History" Tag="History" Style="{StaticResource NavItemStyle}"/>
+                    <ListBoxItem Content="Repo Manager" Tag="RepoManager" Style="{StaticResource NavItemStyle}"/>
                 </ListBox>
             </DockPanel>
         </Border>

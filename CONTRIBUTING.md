@@ -14,7 +14,7 @@ Thank you for considering contributing to PATCHFORGE! This document describes ho
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/patchforge/patchforge.git
+git clone https://github.com/joeljacob-dev/patchforge.git
 cd patchforge
 ```
 

@@ -11,6 +11,7 @@ public interface INavigationService
     void NavigateTo<TViewModel>(object parameter) where TViewModel : class;
     bool CanGoBack { get; }
     void GoBack();
+    event EventHandler? Navigated;
 }
 
 public class NavigationService : INavigationService
@@ -24,6 +25,8 @@ public class NavigationService : INavigationService
         _serviceProvider = serviceProvider;
     }
 
+    public event EventHandler? Navigated;
+
     public object? CurrentView => _currentView;
 
     public bool CanGoBack => _history.Count > 0;
@@ -36,6 +39,7 @@ public class NavigationService : INavigationService
         }
 
         _currentView = _serviceProvider.GetRequiredService<TViewModel>();
+        Navigated?.Invoke(this, EventArgs.Empty);
     }
 
     public void NavigateTo<TViewModel>(object parameter) where TViewModel : class
@@ -51,6 +55,8 @@ public class NavigationService : INavigationService
         {
             navigationAware.OnNavigatedTo(parameter);
         }
+
+        Navigated?.Invoke(this, EventArgs.Empty);
     }
 
     public void GoBack()
@@ -58,6 +64,7 @@ public class NavigationService : INavigationService
         if (_history.Count > 0)
         {
             _currentView = _history.Pop();
+            Navigated?.Invoke(this, EventArgs.Empty);
         }
     }
 }

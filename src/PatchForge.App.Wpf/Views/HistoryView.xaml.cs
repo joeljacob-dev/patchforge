@@ -3,12 +3,16 @@ using PatchForge.App.Wpf.ViewModels;
 
 namespace PatchForge.App.Wpf.Views;
 
+// Created by the ViewModel DataTemplates in App.xaml; DataContext is the ViewModel.
 public partial class HistoryView : UserControl
 {
-    public HistoryView(HistoryViewModel viewModel)
+    public HistoryView()
     {
         InitializeComponent();
-        DataContext = viewModel;
-        Loaded += async (s, e) => await viewModel.LoadAsync();
+        Loaded += async (_, _) =>
+        {
+            if (DataContext is HistoryViewModel viewModel)
+                await viewModel.LoadAsync();
+        };
     }
 }

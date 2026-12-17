@@ -12,7 +12,7 @@ PATCHFORGE lets users safely discover, select, configure, install, and roll back
 
 ## Features
 
-- **Application library** — discover installed Win32 and Store applications
+- **Application library** — discover installed Win32 desktop applications
 - **Patch marketplace** — browse patches from configured community repositories
 - **Patch discovery** — automatic discovery of patches compatible with installed apps
 - **Patch selection and configuration** — simple mode with explicit user approval
@@ -30,14 +30,14 @@ PATCHFORGE lets users safely discover, select, configure, install, and roll back
 - **UI Framework**: WPF (Windows Presentation Foundation)
 - **Database**: SQLite (Microsoft.Data.Sqlite + Entity Framework Core)
 - **Manifests**: JSON (System.Text.Json)
-- **Testing**: xUnit (116+ tests)
+- **Testing**: xUnit (137 tests)
 - **Binary patching**: DeltaSharp (binary diff/patch), AsmResolver (PE read/write)
 - **Plug-in model**: MEF + AssemblyLoadContext for adapter isolation
 - **Code signing**: ECDSA-P256 (no custom cryptography)
 
 ## Installation
 
-Download the latest installer from the [releases page](https://github.com/patchforge/patchforge/releases) and run it. No administrator privileges are required for standard installation (user-level install).
+Download the latest installer from the [releases page](https://github.com/joeljacob-dev/patchforge/releases) and run it. No administrator privileges are required for standard installation (user-level install).
 
 ### System Requirements
 
@@ -81,5 +81,5 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ## Support
 
-- Issues: https://github.com/patchforge/patchforge/issues
-- Discussions: https://github.com/patchforge/patchforge/discussions
+- Issues: https://github.com/joeljacob-dev/patchforge/issues
+- Discussions: https://github.com/joeljacob-dev/patchforge/discussions
