@@ -257,9 +257,9 @@ public class TransactionalPackageInstaller : IPackageInstaller
 
                 return new Dictionary<string, object> { ["resolution"] = resolution };
             });
-            stageResults.Add(stage5);
-            if (!stage5.Success)
-                return CreateFailedResult(packageId, stageResults, backedUpFiles, appliedFiles, failedFiles, stage5.ErrorMessage, rollbackPerformed);
+            stageResults.Add(stage6);
+            if (!stage6.Success)
+                return CreateFailedResult(packageId, stageResults, backedUpFiles, appliedFiles, failedFiles, stage6.ErrorMessage, rollbackPerformed);
 
             // Stage 7: Installation Preview
             var stage7 = await RunStageAsync(InstallationStage.InstallationPreview, async () =>
