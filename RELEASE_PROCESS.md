@@ -96,14 +96,12 @@ Do not claim that a self-signed application is equivalent to a publicly trusted 
 
 ### Step 7: Create GitHub Release
 
-1. Go to https://github.com/joeljacob-dev/patchforge/releases
-2. Click **Draft a new release**
-3. Tag: `v1.0.0`
-4. Target: `master`
-5. Title: `PATCHFORGE v1.0.0`
-6. Describe changes
-7. Upload installer EXEs as release assets
-8. Publish the release
+The `Release` workflow (`.github/workflows/release.yml`) does this when a version tag is pushed:
+
+1. Write `release/vX.Y.Z/RELEASE_NOTES.md` and merge it to `master` with the version bump.
+2. Tag the merge commit and push the tag: `git tag vX.Y.Z` then `git push origin vX.Y.Z`
+3. The workflow runs the tests, publishes the app, smoke-tests it, builds the installer and creates a **draft** release with `PatchForge-Setup-x64.exe`, its `.sha256` file and the release notes.
+4. Check the draft on https://github.com/joeljacob-dev/patchforge/releases, then publish it.
 
 ### Step 8: Update WinGet Manifest
 
@@ -121,7 +119,7 @@ Do not claim that a self-signed application is equivalent to a publicly trusted 
 
 ## Release Checklist
 
-- [ ] All tests pass (137 tests)
+- [ ] All tests pass (166 tests)
 - [ ] Security tests pass
 - [ ] Installer builds successfully
 - [ ] SHA-256 hashes generated

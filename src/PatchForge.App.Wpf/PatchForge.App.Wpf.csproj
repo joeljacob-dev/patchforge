@@ -6,6 +6,8 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Release builds take the version from the git tag (-p:Version); this is the local default. -->
+    <Version>1.0.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
