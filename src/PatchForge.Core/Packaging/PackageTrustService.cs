@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PatchForge.Core.Data;
 using PatchForge.Core.Models;
+using PatchForge.Core.Services;
 
 namespace PatchForge.Core.Packaging;
 
@@ -19,7 +20,8 @@ public record PublisherTrust(
     DateTime TrustedSince,
     DateTime? RevokedAt,
     string? RevocationReason,
-    string Source);
+    string Source,
+    string? PublicKeyPem = null);
 
 public record PackageTrustResult(
     string PackageId,
@@ -38,9 +40,12 @@ public interface IPackageTrustService
     Task<PackageTrustResult> EvaluatePackageTrustAsync(string packageId, string signerKeyId, bool isSigned, string? signatureError);
 
     /// <summary>
-    /// Registers or updates a publisher's trust level.
+    /// Registers or updates a publisher's trust level. Without the public key, the
+    /// publisher's packages can't be verified and are treated as unknown.
     /// </summary>
-    Task RegisterPublisherTrustAsync(string keyId, string publisherName, PackageTrustLevel trustLevel, string source);
+    /// <exception cref="ArgumentException">The public key does not match the key ID.</exception>
+    Task RegisterPublisherTrustAsync(string keyId, string publisherName, PackageTrustLevel trustLevel, string source,
+        string? publicKeyPem = null);
 
     /// <summary>
     /// Revokes a publisher's trust.
@@ -68,11 +73,13 @@ public interface IPackageTrustService
 public class PackageTrustService : IPackageTrustService
 {
     private readonly PatchForgeDbContext _dbContext;
+    private readonly IPackageSigningService _signingService;
     private readonly Dictionary<string, PublisherTrust> _trustStore = new();
 
-    public PackageTrustService(PatchForgeDbContext dbContext)
+    public PackageTrustService(PatchForgeDbContext dbContext, IPackageSigningService? signingService = null)
     {
         _dbContext = dbContext;
+        _signingService = signingService ?? new PackageSigningService();
     }
 
     public async Task<PackageTrustResult> EvaluatePackageTrustAsync(
@@ -148,8 +155,12 @@ public class PackageTrustService : IPackageTrustService
         string keyId,
         string publisherName,
         PackageTrustLevel trustLevel,
-        string source)
+        string source,
+        string? publicKeyPem = null)
     {
+        if (publicKeyPem != null && _signingService.ComputeKeyId(publicKeyPem) != keyId)
+            throw new ArgumentException("The public key does not match the key ID.", nameof(publicKeyPem));
+
         var now = DateTime.UtcNow;
         var trust = new PublisherTrust(
             keyId,
@@ -158,7 +169,8 @@ public class PackageTrustService : IPackageTrustService
             now,
             null,
             null,
-            source);
+            source,
+            publicKeyPem);
 
         _trustStore[keyId] = trust;
 
@@ -174,6 +186,8 @@ public class PackageTrustService : IPackageTrustService
             existing.RevokedAt = null;
             existing.RevocationReason = null;
             existing.Source = source;
+            existing.PublicKeyPem = publicKeyPem ?? existing.PublicKeyPem;
+            _trustStore[keyId] = trust with { PublicKeyPem = existing.PublicKeyPem };
         }
         else
         {
@@ -183,7 +197,8 @@ public class PackageTrustService : IPackageTrustService
                 PublisherName = publisherName,
                 TrustLevel = trustLevel.ToString(),
                 TrustedSince = now,
-                Source = source
+                Source = source,
+                PublicKeyPem = publicKeyPem
             });
         }
 
@@ -234,7 +249,8 @@ public class PackageTrustService : IPackageTrustService
                 existing.TrustedSince,
                 existing.RevokedAt,
                 existing.RevocationReason,
-                existing.Source);
+                existing.Source,
+                existing.PublicKeyPem);
 
             _trustStore[keyId] = publisherTrust;
             return publisherTrust;
@@ -258,7 +274,8 @@ public class PackageTrustService : IPackageTrustService
                     p.TrustedSince,
                     p.RevokedAt,
                     p.RevocationReason,
-                    p.Source);
+                    p.Source,
+                    p.PublicKeyPem);
             }
         }
 
@@ -269,6 +286,10 @@ public class PackageTrustService : IPackageTrustService
     {
         // Revoked packages can never be installed
         if (trustResult.TrustLevel == PackageTrustLevel.Revoked)
+            return false;
+
+        // A signature that fails to verify means the package was altered: never install it
+        if (trustResult.IsSigned && !string.IsNullOrEmpty(trustResult.SignatureError))
             return false;
 
         // Unknown packages require explicit user approval

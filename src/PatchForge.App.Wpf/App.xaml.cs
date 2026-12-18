@@ -100,7 +100,7 @@ public partial class App : Application
             args.Handled = true;
         };
         using (var scope = Services.CreateScope())
-            scope.ServiceProvider.GetRequiredService<PatchForgeDbContext>().Database.EnsureCreated();
+            DatabaseInitializer.Initialize(scope.ServiceProvider.GetRequiredService<PatchForgeDbContext>());
         var mainWindow = Services.GetRequiredService<MainWindow>();
         mainWindow.Show();
     }

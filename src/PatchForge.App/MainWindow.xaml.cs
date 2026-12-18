@@ -12,22 +12,19 @@ public sealed partial class MainWindow : Window
     private readonly BackupManager _backupManager;
     private readonly PatchHistoryStore _historyStore;
     private readonly CompatibilityDetector _compatibilityDetector;
-    private readonly PatchEngine _patchEngine;
 
     public MainWindow(
         AppDiscoveryService appDiscovery,
         ManifestValidator manifestValidator,
         BackupManager backupManager,
         PatchHistoryStore historyStore,
-        CompatibilityDetector compatibilityDetector,
-        PatchEngine patchEngine)
+        CompatibilityDetector compatibilityDetector)
     {
         _appDiscovery = appDiscovery;
         _manifestValidator = manifestValidator;
         _backupManager = backupManager;
         _historyStore = historyStore;
         _compatibilityDetector = compatibilityDetector;
-        _patchEngine = patchEngine;
 
         this.InitializeComponent();
         this.Closed += MainWindow_Closed;

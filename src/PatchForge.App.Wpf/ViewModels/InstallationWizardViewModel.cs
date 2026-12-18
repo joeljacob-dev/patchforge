@@ -31,9 +31,7 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
     private readonly IDependencyResolver _dependencyResolver;
     private readonly IManifestValidator _manifestValidator;
     private readonly ICompatibilityDetector _compatibilityDetector;
-    private readonly IBackupManager _backupManager;
-    private readonly IPatchEngine _patchEngine;
-    private readonly IPatchHistoryStore _historyStore;
+    private readonly IPackageInstaller _installer;
     private readonly IAppDiscoveryService _appDiscovery;
     private readonly IDialogService _dialogService;
     private readonly INavigationService _navigation;
@@ -69,6 +67,9 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
     private string _installationPlan = string.Empty;
 
     [ObservableProperty]
+    private PackageTrustResult? _trustResult;
+
+    [ObservableProperty]
     private bool _userApproved;
 
     [ObservableProperty]
@@ -85,9 +86,7 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
         IDependencyResolver dependencyResolver,
         IManifestValidator manifestValidator,
         ICompatibilityDetector compatibilityDetector,
-        IBackupManager backupManager,
-        IPatchEngine patchEngine,
-        IPatchHistoryStore historyStore,
+        IPackageInstaller installer,
         IAppDiscoveryService appDiscovery,
         IDialogService dialogService,
         INavigationService navigation)
@@ -96,9 +95,7 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
         _dependencyResolver = dependencyResolver;
         _manifestValidator = manifestValidator;
         _compatibilityDetector = compatibilityDetector;
-        _backupManager = backupManager;
-        _patchEngine = patchEngine;
-        _historyStore = historyStore;
+        _installer = installer;
         _appDiscovery = appDiscovery;
         _dialogService = dialogService;
         _navigation = navigation;
@@ -287,14 +284,27 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
     }
 
     [RelayCommand]
-    private void PresentPlan()
+    private async Task PresentPlanAsync()
     {
-        if (Manifest == null || SelectedApp == null) return;
+        if (Manifest == null || SelectedApp == null || SelectedPackage == null) return;
+
+        try
+        {
+            TrustResult = await _installer.EvaluateTrustAsync(SelectedPackage.PackageId);
+        }
+        catch (Exception ex)
+        {
+            SetError(ex.Message);
+            return;
+        }
 
         var plan = new System.Text.StringBuilder();
         plan.AppendLine($"Package: {Manifest.Name} v{Manifest.Version}");
         plan.AppendLine($"Target: {SelectedApp.Name} v{SelectedApp.Version}");
         plan.AppendLine($"Category: {Manifest.Category}");
+        plan.AppendLine($"Trust: {TrustResult.TrustLevel}. {TrustResult.Reason}");
+        if (TrustResult.IsSigned && !string.IsNullOrEmpty(TrustResult.SignatureError))
+            plan.AppendLine("This package will not be installed: its signature does not match its contents.");
         plan.AppendLine();
 
         if (Manifest.Files != null && Manifest.Files.Length > 0)
@@ -334,16 +344,20 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
     {
         if (!UserApproved) return;
 
+        if (SelectedPackage == null || SelectedApp == null) return;
+
         ClearError();
         IsLoading = true;
-        StatusMessage = "Creating backup...";
+        CurrentStep = InstallationStep.Installation;
+        StatusMessage = "Backing up and applying files...";
 
         try
         {
-            var result = await _patchEngine.ApplyPatchAsync(
-                SelectedPackage!.PackageId,
-                SelectedApp!.Id,
-                dryRun: false);
+            // The user has seen the plan, including its trust verdict, and confirmed it.
+            var result = await _installer.InstallPackageAsync(
+                SelectedPackage.PackageId,
+                SelectedApp.Id,
+                userPreApproved: true);
 
             BackedUpFiles = result.BackedUpFiles;
             AppliedFiles = result.AppliedFiles;
@@ -351,7 +365,7 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
 
             if (result.Success)
             {
-                CurrentStep = InstallationStep.PostInstallVerification;
+                CurrentStep = InstallationStep.Completed;
             }
             else
             {
@@ -368,42 +382,6 @@ public partial class InstallationWizardViewModel : ViewModelBase, INavigationAwa
         {
             IsLoading = false;
             StatusMessage = null;
-        }
-    }
-
-    [RelayCommand]
-    private async Task VerifyInstallationAsync()
-    {
-        ClearError();
-        IsLoading = true;
-        StatusMessage = "Verifying installation...";
-
-        try
-        {
-            await Task.Delay(500);
-            CurrentStep = InstallationStep.HistoryRecording;
-        }
-        catch (Exception ex)
-        {
-            SetError(ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-            StatusMessage = null;
-        }
-    }
-
-    [RelayCommand]
-    private async Task RecordHistoryAsync()
-    {
-        try
-        {
-            CurrentStep = InstallationStep.Completed;
-        }
-        catch (Exception ex)
-        {
-            SetError(ex.Message);
         }
     }
 

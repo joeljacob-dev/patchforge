@@ -34,11 +34,11 @@ src/
 │   ├── Converters/        # Value converters
 │   └── Themes/            # Light/dark theme resources
 ├── PatchForge.App.Avalonia/# Avalonia PoC (builds successfully)
-└── PatchForge.Tests/      # xUnit test project (137 tests passing)
+└── PatchForge.Tests/      # xUnit test project (166 tests passing)
 ```
 
 ## Key Components (Core)
-- **Services**: AppDiscoveryService, ManifestValidator, BackupManager, PatchHistoryStore, CompatibilityDetector, PatchEngine, JsonConfigurationPatcher, PackageSigningService, PackageTrustService
+- **Services**: AppDiscoveryService, ManifestValidator, BackupManager, PatchHistoryStore, CompatibilityDetector, JsonConfigurationPatcher, PackageSigningService, PackageTrustService
 - **Packaging**: ZipPackageReader, ZipPackageWriter, LocalPatchRepository, DependencyResolver, TransactionalPackageInstaller, PatchProfileManager, RemoteRepositoryService, IRemoteRepositoryClient
 - **Data**: PatchForgeDbContext (SQLite), entities for apps, patches, history, backups, repos, packages, profiles, publisher trusts, remote repositories
 - **Models**: PatchManifest, InstalledApp, PatchFile, PatchHook, PackageMetadata, PackageIndexEntity, PatchProfileEntity, PublisherTrust, RepositoryPackageInfo, RepositoryIndex, RemoteRepository
@@ -57,7 +57,7 @@ src/
 - Collection expressions where appropriate
 - MVVM pattern with CommunityToolkit.Mvvm
 
-## Test Coverage (137 tests)
+## Test Coverage (166 tests)
 - PackageFormatTests: 9 tests
 - RepositoryTests: 11 tests
 - DependencyResolverTests: 10 tests
@@ -69,6 +69,9 @@ src/
 - MaliciousPackageTests: 7 tests
 - AdversarialSecurityTests: 11 tests
 - HttpRemoteRepositoryClientTests: 8 tests
+- InstallerApplyRollbackTests: 24 tests
+- BackupRollbackTests: 4 tests
+- FunctionalityAdapterTests: 1 test
 - Plus Phase 1 & 2 tests (42 tests)
 
 ## Known Issues

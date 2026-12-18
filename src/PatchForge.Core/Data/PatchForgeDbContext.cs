@@ -175,6 +175,7 @@ public class PublisherTrustEntity
     public DateTime? RevokedAt { get; set; }
     public string? RevocationReason { get; set; }
     public string Source { get; set; } = string.Empty;
+    public string? PublicKeyPem { get; set; }
 }
 
 public class RemoteRepositoryEntity
