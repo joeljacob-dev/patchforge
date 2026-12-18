@@ -52,6 +52,8 @@ public class BackupManager : IBackupManager
             var existingSnapshot = await _dbContext.BackupSnapshots
                 .FirstOrDefaultAsync(s => s.ContentHash == contentHash);
 
+            // Storage is content-addressed (one backup file per unique content), but every
+            // file/patch pair gets its own record so rollback can find and restore it.
             string backupPath;
             if (existingSnapshot != null && File.Exists(existingSnapshot.BackupPath))
             {
@@ -59,26 +61,27 @@ public class BackupManager : IBackupManager
             }
             else
             {
-                var relativePath = filePath.Replace(Path.DirectorySeparatorChar, '_').Replace(":", "");
-                var timestamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss");
-                var fileName = $"{timestamp}_{Path.GetFileName(filePath)}_{relativePath}";
-                backupPath = Path.Combine(_backupRoot, fileName);
+                // Named by content hash so different contents can never overwrite each other.
+                backupPath = Path.Combine(_backupRoot, $"{contentHash}_{Path.GetFileName(filePath)}");
+                if (!File.Exists(backupPath))
+                    File.Copy(filePath, backupPath);
+            }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(backupPath)!);
-                File.Copy(filePath, backupPath, true);
-
-                var snapshot = new BackupSnapshotEntity
+            var alreadyRecorded = await _dbContext.BackupSnapshots.AnyAsync(s =>
+                s.PatchId == patchId && s.FilePath == filePath && s.ContentHash == contentHash);
+            if (!alreadyRecorded)
+            {
+                _dbContext.BackupSnapshots.Add(new BackupSnapshotEntity
                 {
                     FilePath = filePath,
                     ContentHash = contentHash,
                     BackupPath = backupPath,
                     FileSize = new FileInfo(filePath).Length,
-                    PatchId = patchId
-                };
-                _dbContext.BackupSnapshots.Add(snapshot);
+                    PatchId = patchId,
+                    CreatedAt = DateTime.UtcNow
+                });
+                await _dbContext.SaveChangesAsync();
             }
-
-            await _dbContext.SaveChangesAsync();
             return new BackupResult(true, filePath, backupPath, contentHash, null);
         }
         catch (Exception ex)
@@ -89,9 +92,14 @@ public class BackupManager : IBackupManager
 
     public async Task<RollbackResult> RollbackAsync(string patchId)
     {
-        var snapshots = await _dbContext.BackupSnapshots
-            .Where(s => s.PatchId == patchId)
-            .ToListAsync();
+        // A file snapshotted more than once by the same patch is restored to its earliest
+        // (pre-patch) state.
+        var snapshots = (await _dbContext.BackupSnapshots
+                .Where(s => s.PatchId == patchId)
+                .ToListAsync())
+            .GroupBy(s => s.FilePath, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.OrderBy(s => s.CreatedAt).ThenBy(s => s.Id).First())
+            .ToList();
 
         if (snapshots.Count == 0)
             return new RollbackResult(false, 0, 0, "No snapshots found for patch");
