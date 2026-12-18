@@ -2,7 +2,10 @@
 ; Build with: dotnet publish (see [Files]) then: iscc PatchForge-Setup.iss
 
 #define MyAppName "PATCHFORGE"
-#define MyAppVersion "1.0.0"
+; CI passes the version from the git tag: iscc /DMyAppVersion=1.2.3 PatchForge-Setup.iss
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0.0"
+#endif
 #define MyAppPublisher "PatchForge Project"
 #define MyAppURL "https://github.com/joeljacob-dev/patchforge"
 #define MyAppExeName "PatchForge.App.Wpf.exe"

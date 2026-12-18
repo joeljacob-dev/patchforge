@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      # The WinUI 3 project in the solution does not build, so projects are built individually.
+      - name: Build
+        run: |
+          dotnet build src/PatchForge.Tests/PatchForge.Tests.csproj -c Release
+          dotnet build src/PatchForge.App.Wpf/PatchForge.App.Wpf.csproj -c Release
+          dotnet build src/PatchForge.App.Avalonia/PatchForge.App.Avalonia.csproj -c Release
+
+      - name: Test (.NET 8, 9, 10)
+        run: dotnet test src/PatchForge.Tests/PatchForge.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+
+      - name: Publish self-contained app
+        run: dotnet publish src/PatchForge.App.Wpf/PatchForge.App.Wpf.csproj -c Release -r win-x64 --self-contained true -o publish/win-x64
+
+      - name: Smoke test (launch app, open every page)
+        shell: pwsh
+        run: ./build/smoke-test.ps1 -Exe publish/win-x64/PatchForge.App.Wpf.exe
