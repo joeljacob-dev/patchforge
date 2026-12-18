@@ -1,0 +1,95 @@
+name: Release
+
+# Push a tag like v1.0.1 to build the installer and create a DRAFT GitHub release.
+# Run manually (workflow_dispatch) to build the installer as an artifact without releasing.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          } else {
+            $version = '0.0.0-dev.' + $env:GITHUB_RUN_NUMBER
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Invalid version '$version'" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "numeric=$($version -replace '-.*$', '')" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $version"
+
+      - name: Test
+        run: dotnet test src/PatchForge.Tests/PatchForge.Tests.csproj -c Release
+
+      - name: Publish self-contained app
+        run: >
+          dotnet publish src/PatchForge.App.Wpf/PatchForge.App.Wpf.csproj -c Release -r win-x64 --self-contained true
+          -o publish/win-x64 -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Smoke test
+        shell: pwsh
+        run: ./build/smoke-test.ps1 -Exe publish/win-x64/PatchForge.App.Wpf.exe
+
+      - name: Build installer
+        id: installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup install failed' }
+          }
+          & $iscc /Q "/DMyAppVersion=${{ steps.version.outputs.numeric }}" PatchForge-Setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          $exe = 'installer/PatchForge-Setup-x64.exe'
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
+          "$hash  PatchForge-Setup-x64.exe" | Set-Content installer/PatchForge-Setup-x64.exe.sha256 -Encoding ascii
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "### Installer`n`n``PatchForge-Setup-x64.exe`` SHA-256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PatchForge-Setup-x64-${{ steps.version.outputs.version }}
+          path: installer/PatchForge-Setup-x64.exe*
+
+      - name: Create draft GitHub release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            throw "Release $env:TAG already exists. Delete it or push a new tag; this workflow never overwrites a release."
+          }
+          $notes = "release/$env:TAG/RELEASE_NOTES.md"
+          $notesArgs = if (Test-Path $notes) { @('--notes-file', $notes) } else { @('--generate-notes') }
+          $prerelease = if ($env:TAG -match '-') { @('--prerelease') } else { @() }
+          gh release create $env:TAG installer/PatchForge-Setup-x64.exe installer/PatchForge-Setup-x64.exe.sha256 `
+            --draft --verify-tag --title "PATCHFORGE $env:TAG" @notesArgs @prerelease
+          if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
