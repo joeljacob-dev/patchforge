@@ -4,7 +4,7 @@
 #define MyAppName "PATCHFORGE"
 ; CI passes the version from the git tag: iscc /DMyAppVersion=1.2.3 PatchForge-Setup.iss
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 #define MyAppPublisher "PatchForge Project"
 #define MyAppURL "https://github.com/joeljacob-dev/patchforge"
