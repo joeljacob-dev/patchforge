@@ -41,6 +41,16 @@ public class ZipPackageWriter : IPackageWriter
         // Validate payload files for security
         ValidatePayloadFiles(payloadFiles);
 
+        // The signature covers entry contents but not entry names, so the signed metadata
+        // binds each payload path to its hash; the installer refuses payloads that don't match.
+        metadata = metadata with
+        {
+            PayloadFiles = payloadFiles.Keys.Select(SanitizePayloadPath).ToArray(),
+            PayloadHashes = payloadFiles.ToDictionary(
+                p => SanitizePayloadPath(p.Key),
+                p => Convert.ToHexString(SHA256.HashData(p.Value)).ToLowerInvariant())
+        };
+
         using var archive = ZipFile.Open(packagePath, ZipArchiveMode.Create);
 
         // Write manifest

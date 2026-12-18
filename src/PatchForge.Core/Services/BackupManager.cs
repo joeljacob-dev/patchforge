@@ -11,6 +11,16 @@ public interface IBackupManager
     Task<RollbackResult> RollbackAsync(string patchId);
     Task<List<BackupSnapshotEntity>> GetSnapshotsForPatchAsync(string patchId);
     string GetBackupDirectory();
+
+    /// <summary>
+    /// Records that a file did not exist before a patch, so rolling the patch back deletes it.
+    /// </summary>
+    Task RecordAbsentFileAsync(string filePath, string patchId);
+
+    /// <summary>
+    /// Forgets a patch's snapshots once they have been restored, so a later install starts fresh.
+    /// </summary>
+    Task DiscardSnapshotsAsync(string patchId);
 }
 
 public record BackupResult(
@@ -31,10 +41,10 @@ public class BackupManager : IBackupManager
     private readonly PatchForgeDbContext _dbContext;
     private readonly string _backupRoot;
 
-    public BackupManager(PatchForgeDbContext dbContext)
+    public BackupManager(PatchForgeDbContext dbContext, string? backupRoot = null)
     {
         _dbContext = dbContext;
-        _backupRoot = Path.Combine(
+        _backupRoot = backupRoot ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "PatchForge",
             "Backups");
@@ -112,7 +122,14 @@ public class BackupManager : IBackupManager
         {
             try
             {
-                if (File.Exists(snapshot.BackupPath))
+                if (snapshot.BackupPath.Length == 0)
+                {
+                    // The file did not exist before the patch.
+                    if (File.Exists(snapshot.FilePath))
+                        File.Delete(snapshot.FilePath);
+                    restored++;
+                }
+                else if (File.Exists(snapshot.BackupPath))
                 {
                     File.Copy(snapshot.BackupPath, snapshot.FilePath, true);
                     restored++;
@@ -142,6 +159,34 @@ public class BackupManager : IBackupManager
     }
 
     public string GetBackupDirectory() => _backupRoot;
+
+    public async Task RecordAbsentFileAsync(string filePath, string patchId)
+    {
+        if (await _dbContext.BackupSnapshots.AnyAsync(s => s.PatchId == patchId && s.FilePath == filePath))
+            return;
+
+        _dbContext.BackupSnapshots.Add(new BackupSnapshotEntity
+        {
+            FilePath = filePath,
+            ContentHash = string.Empty,
+            BackupPath = string.Empty,
+            FileSize = 0,
+            PatchId = patchId,
+            CreatedAt = DateTime.UtcNow
+        });
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task DiscardSnapshotsAsync(string patchId)
+    {
+        var snapshots = await _dbContext.BackupSnapshots.Where(s => s.PatchId == patchId).ToListAsync();
+        if (snapshots.Count == 0)
+            return;
+
+        _dbContext.BackupSnapshots.RemoveRange(snapshots);
+        await _dbContext.SaveChangesAsync();
+        // Backup files are content-addressed and may be shared, so they are left in place.
+    }
 
     private async Task<string> ComputeFileHashAsync(string filePath)
     {

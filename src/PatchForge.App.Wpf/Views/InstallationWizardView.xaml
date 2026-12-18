@@ -170,23 +170,23 @@
                             <TextBlock Text="{Binding StatusMessage, FallbackValue='Working...'}"
                                        FontSize="14" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,16"/>
                             <ProgressBar IsIndeterminate="True" Height="8" Margin="0,0,0,16"/>
-                            <TextBlock Text="Files backed up: {Binding BackedUpFiles.Length}"
+                            <TextBlock Text="{Binding BackedUpFiles.Length, StringFormat='Files backed up: {0}'}"
                                        FontSize="13" Foreground="{StaticResource TextSecondary}"/>
-                            <TextBlock Text="Files applied: {Binding AppliedFiles.Length}"
+                            <TextBlock Text="{Binding AppliedFiles.Length, StringFormat='Files applied: {0}'}"
                                        FontSize="13" Foreground="{StaticResource TextSecondary}"/>
-                            <TextBlock Text="Files failed: {Binding FailedFiles.Length}"
+                            <TextBlock Text="{Binding FailedFiles.Length, StringFormat='Files failed: {0}'}"
                                        FontSize="13" Foreground="{StaticResource Error}"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Step 12: Completed -->
                     <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter='Completed'}"
-                            Padding="24" Background="{StaticResource Success}" Opacity="0.1" 
+                            Padding="24" Background="{StaticResource SurfaceBackground}" BorderBrush="{StaticResource Success}" BorderThickness="2" 
                             Margin="0,0,0,16">
                         <StackPanel>
                             <TextBlock Text="Installation Complete!" FontSize="24" FontWeight="Bold"
                                        Foreground="{StaticResource Success}" Margin="0,0,0,16"/>
-                            <TextBlock Text="The patch has been successfully applied. A backup was created for rollback."
+                            <TextBlock Text="The patch has been applied. You can roll it back at any time from History."
                                        FontSize="14" Foreground="{StaticResource TextPrimary}"/>
                             <Button Content="Return to Dashboard" Command="{Binding RollbackCommand}"
                                     Margin="0,16,0,0" Padding="16,8" Background="{StaticResource Primary}"
@@ -196,7 +196,7 @@
 
                     <!-- Step: Failed -->
                     <Border Visibility="{Binding CurrentStep, Converter={StaticResource StepVisibilityConverter}, ConverterParameter='Failed'}"
-                            Padding="24" Background="{StaticResource Error}" Opacity="0.1" 
+                            Padding="24" Background="{StaticResource SurfaceBackground}" BorderBrush="{StaticResource Error}" BorderThickness="2" 
                             Margin="0,0,0,16">
                         <StackPanel>
                             <TextBlock Text="Installation Failed" FontSize="24" FontWeight="Bold"

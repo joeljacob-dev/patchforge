@@ -32,7 +32,6 @@ public partial class App : Application
         services.AddSingleton<BackupManager>();
         services.AddSingleton<PatchHistoryStore>();
         services.AddSingleton<CompatibilityDetector>();
-        services.AddSingleton<PatchEngine>();
 
         services.AddDbContext<PatchForgeDbContext>(options =>
             options.UseSqlite("Data Source=patchforge.db"));

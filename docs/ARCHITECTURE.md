@@ -19,7 +19,7 @@ PATCHFORGE is a Windows-native application modification ecosystem built with C#/
 │  Application Layer (C# services)                            │
 │  • LibraryService — installed-app discovery                 │
 │  • MarketplaceService — repo indexing + downloads           │
-│  • PatchEngine — plan, apply, revert orchestration          │
+│  • PackageInstaller — verify, apply, roll back packages     │
 │  • ManifestValidator — schema + integrity checks            │
 │  • CompatibilityDetector — version/OS/app matching          │
 │  • BackupManager — file snapshots + rollback                │
@@ -80,10 +80,10 @@ CompatibilityDetector checks target version/OS
 BackupManager snapshots target files
     │
     ▼
-PatchEngine orchestrates adapter
+TransactionalPackageInstaller plans every file change, then writes it
     │
     ▼
-Adapter modifies files/hooks
+Files replaced, patched or deleted (hook patches are refused for now)
     │
     ▼
 HistoryStore records operation
@@ -103,7 +103,7 @@ UI confirms success with rollback option
 | BackupManager | Content-addressed file snapshots |
 | PatchHistoryStore | SQLite audit log (append-only) |
 | CompatibilityDetector | Version/OS compatibility matching |
-| PatchEngine | Transactional apply/rollback orchestration |
+| TransactionalPackageInstaller | The only apply path: verify, back up, apply, verify, record; rollback |
 | JsonConfigurationPatcher | JSON config file preview/apply/rollback |
 | PackageSigningService | ECDSA-P256 key generation/signing/verification |
 | PackageTrustService | Publisher trust level management |

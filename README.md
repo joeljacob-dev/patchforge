@@ -30,7 +30,7 @@ PATCHFORGE lets users safely discover, select, configure, install, and roll back
 - **UI Framework**: WPF (Windows Presentation Foundation)
 - **Database**: SQLite (Microsoft.Data.Sqlite + Entity Framework Core)
 - **Manifests**: JSON (System.Text.Json)
-- **Testing**: xUnit (137 tests)
+- **Testing**: xUnit (166 tests)
 - **Binary patching**: DeltaSharp (binary diff/patch), AsmResolver (PE read/write)
 - **Plug-in model**: MEF + AssemblyLoadContext for adapter isolation
 - **Code signing**: ECDSA-P256 (no custom cryptography)

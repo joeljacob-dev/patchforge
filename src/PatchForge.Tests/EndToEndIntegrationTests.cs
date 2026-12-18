@@ -22,7 +22,6 @@ public class EndToEndIntegrationTests
     private readonly IManifestValidator _manifestValidator;
     private readonly ICompatibilityDetector _compatibilityDetector;
     private readonly IBackupManager _backupManager;
-    private readonly IPatchEngine _patchEngine;
     private readonly IPatchHistoryStore _historyStore;
     private readonly IAppDiscoveryService _appDiscovery;
     private readonly IPackageInstaller _installer;
@@ -53,12 +52,9 @@ public class EndToEndIntegrationTests
         _backupManager = new BackupManager(_dbContext);
         _historyStore = new PatchHistoryStore(_dbContext);
         _appDiscovery = new AppDiscoveryService();
-        _patchEngine = new PatchEngine(
-            _dbContext, _manifestValidator, _backupManager, _historyStore,
-            _compatibilityDetector, _appDiscovery);
         _installer = new TransactionalPackageInstaller(
             _repository, _dependencyResolver, _manifestValidator,
-            _compatibilityDetector, _backupManager, _patchEngine,
+            _compatibilityDetector, _backupManager,
             _historyStore, _appDiscovery, _trustService);
         _profileManager = new PatchProfileManager(_dbContext);
     }

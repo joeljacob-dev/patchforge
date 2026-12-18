@@ -20,7 +20,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IBackupManager, BackupManager>();
         services.AddSingleton<IPatchHistoryStore, PatchHistoryStore>();
         services.AddSingleton<ICompatibilityDetector, CompatibilityDetector>();
-        services.AddSingleton<IPatchEngine, PatchEngine>();
         services.AddSingleton<AdapterFactory>();
         services.AddSingleton<IConfigurationPatcher, JsonConfigurationPatcher>();
         services.AddSingleton<IPackageSigningService, PackageSigningService>();
